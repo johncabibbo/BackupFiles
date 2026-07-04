@@ -1,0 +1,10 @@
+{
+  "_metadata": {
+    "project": "backupCrontab",
+    "version": "1.0",
+    "lastUpdated": "2026-03-28",
+    "description": "Configuration for backupCrontab.sh — crontab backup settings"
+  },
+
+  "backupDir": "~/Library/CloudStorage/GoogleDrive-you@example.com/My Drive/backup/backupCode2026"
+}

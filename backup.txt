@@ -1,0 +1,123 @@
+===============================================================================
+TECHNICAL REFERENCE — Backup v3.5
+===============================================================================
+Filename: backup.py
+Project: Backup
+Version: 3.5
+Date: 2026-03-17
+-------------------------------------------------------------------------------
+DESCRIPTION:
+  JSON-driven folder backup system for Mac/Linux environments.
+  Each profile defines its own source folders, destination paths, and zip
+  options. Logging, profile listing, and interactive selection are supported.
+  Designed for deployment in ~/Documents/script/backup.
+  Integrated with CB9Lib for enhanced UI, colors, and utilities.
+
+  IMPORTANT: Each source folder now has independent recursive setting
+  using the new object format: {"path": "/path", "recursive": 1}
+
+-------------------------------------------------------------------------------
+NEW IN VERSION 3.0:
+  • BREAKING CHANGE: sourceFolders now use object format per source
+  • New format: {"path": "/path/to/folder", "recursive": 1}
+  • Each source folder has independent recursive setting
+  • Backward compatible: still accepts old string format
+  • Profile-level "recursive" field deprecated (but supported as fallback)
+
+PREVIOUS VERSION 2.8:
+  • Multiple source folders now backed up into single timestamped folder
+  • Each source creates a subfolder using sanitized path name
+  • Single ZIP file contains all sources (when zip enabled)
+  • Single source behavior unchanged (no subfolder created)
+
+PREVIOUS VERSION 2.7:
+  • Changed backup to non-recursive (only copies files at top level)
+  • Subdirectories are no longer backed up
+  • Only files directly in the source folder are copied
+
+PREVIOUS VERSION 2.6:
+  • Switched to single-keypress input with get_key() function
+  • Instant response navigation (no Enter key needed)
+  • Removed [I <ID>] Profile info option for streamlined interface
+  • Removed [V] View config option
+  • Simplified legend: [1-9] Backup  [E] Edit  [Q] Quit
+  • Only numeric selection (1-9) supported, removed text ID lookup
+  • Consistent UX with backupMySQL and showAliases projects
+  • Added profile-specific rolling logs (backup-{profileId}.log)
+  • Integrated CB9Lib log_header() and log_footer() functions
+
+-------------------------------------------------------------------------------
+CONFIGURATION FILE:
+  backup.json — Defines logging, ignore rules, and backup profiles.
+
+-------------------------------------------------------------------------------
+MULTIPLE SOURCE FOLDERS BEHAVIOR:
+  The sourceFolders field accepts an array of paths. When multiple source
+  folders are specified, they are ALL backed up into a SINGLE timestamped
+  folder. Each source creates a subfolder using its sanitized path name.
+
+  Example: If sourceFolders contains 3 paths:
+    ["~/Documents", "/Users/youruser/script", "/Users/youruser/sites"]
+
+  You will get ONE backup folder with subfolders:
+    2025-11-03-143022_ProfileID/
+      ├── Users_john_Documents/
+      ├── Users_john_script/
+      └── Users_john_sites/
+
+  And ONE zip file (if zip enabled):
+    • 2025-11-03-143022_ProfileID.zip
+
+  Single source folders copy files directly without creating a subfolder.
+
+-------------------------------------------------------------------------------
+CORE FUNCTIONS:
+  • get_key()                → Capture single keypress input
+  • load_backup_config()     → Load JSON configuration using CB9Lib
+  • ensure_log_file()        → Verify/create log file
+  • log_message()            → Write to log with timestamp
+  • timestamped_folder_name()→ Generate YYYY-MM-DD-HHMMSS_PROFILEID folder
+  • sanitize_source_path()   → Convert source path to safe folder name
+  • copy_folder()            → Copy source files with recursive/non-recursive mode
+  • zip_folder()             → Zip output directory using shutil.make_archive
+  • delete_folder()          → Remove folder after zipping
+  • run_backup()             → Perform copy/zip/delete logic, reads recursive flag
+  • display_profiles()       → Display profiles with CB9Lib colors
+  • show_profile_info()      → Display detailed profile information
+  • interactive_menu()       → Interactive single-keypress CLI interface
+
+-------------------------------------------------------------------------------
+LOGGING:
+  • Main log: ~/Documents/log/backup.log
+  • Profile-specific logs: ~/Documents/log/backup-{profileId}.log
+  • Includes profile ID, destination used, errors, and ZIP actions
+  • Each backup job gets log_header() and log_footer() from CB9Lib
+
+-------------------------------------------------------------------------------
+USAGE EXAMPLES:
+  python3 backup.py              → Interactive menu (single-keypress)
+  python3 backup.py list         → List all profiles
+  python3 backup.py info Ash-Script  → Show profile details
+  python3 backup.py Ash-Script   → Run backup for profile
+
+-------------------------------------------------------------------------------
+DEPENDENCIES:
+  • CB9Lib — Cloud Box 9 Python Library (colors, UI, file utilities)
+  • Python 3.10+
+  • Standard library: os, sys, shutil, termios, tty, datetime
+
+-------------------------------------------------------------------------------
+REVISION HISTORY:
+  v3.0 — 2025-11-03 — Per-source recursive settings, new object format.
+  v2.9 — 2025-11-03 — Added configurable recursive field to profiles.
+  v2.8 — 2025-11-03 — Multiple sources → single backup with subfolders.
+  v2.7 — 2025-11-03 — Changed to non-recursive backup (top-level files only).
+  v2.6 — 2025-11-03 — Single-keypress menu, profile logs, CB9Lib integration.
+  v2.5 — 2025-10-22 — Enhanced UI with brighter colors, [E] Edit option.
+  v2.4 — 2025-10-21 — Integrated CB9Lib package for colors and utilities.
+  v2.3 — 2025-10-15 — Updated documentation and menu improvements.
+  v3.5 — 2026-03-17 — Renamed deleteAfterZip → deleteBackupFolderAfterZip.
+  v2.2 — 2025-10-10 — Added deleteAfterZip, JSON viewer, numbered interface.
+  v2.1 — 2025-10-08 — Renamed backupProfiles → backup.
+  v2.0 — 2025-10-07 — Initial release.
+===============================================================================

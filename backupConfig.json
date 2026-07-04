@@ -1,0 +1,113 @@
+{
+  "project": "Backup",
+  "version": "4.0",
+  "logFile": "~/Documents/log/backup.log",
+  "perProfileLogs": false,
+  "successAudio": "https://cb9-09.s3.us-east-1.amazonaws.com/siteaudio/beep-01.wav",
+  "failureAudio": "~/Documents/local/siteaudio/failure-01.wav",
+  "ignoreFiles": [".DS_Store", ".git", ".localized", ".getattributes"],
+
+  "s3Push": {
+    "enabled": false,
+    "aws_access_key_id": "YOUR_AWS_ACCESS_KEY_ID",
+    "aws_secret_access_key": "YOUR_AWS_SECRET_ACCESS_KEY",
+    "bucket": "your-s3-bucket",
+    "folder": "your-s3-folder",
+    "region": "us-east-1",
+    "deleteZipBackups": true
+  },
+
+  "profiles": [
+    {
+      "profileId": "Backup My Mac",
+      "name": "Includes Documents, devNotes, script, sites, log, AI, local) & Zip",
+      "desc": "Comprehensive backup of Documents files + full recursive backups of devNotes, script, sites, logs folders. Creates ZIP archive but preserves original folder.",
+      "destinationFolder": "~/Library/CloudStorage/GoogleDrive-you@example.com/My Drive/backup/backupCode2026",
+      "altDestinationFolder": "/Volumes/YOUR_BACKUP_DRIVE/backup/backupCode2026",
+      "sourceFolders": [
+        {"path": "~", "recursive": false, "extensions": [".cnf", ".conf"]},
+        {"path": "~/Documents", "recursive": false},
+        {"path": "~/Documents/script", "recursive": true},
+        {"path": "~/Documents/sites", "recursive": true},
+        {"path": "~/Documents/log", "recursive": true},
+        {"path": "~/Documents/logs", "recursive": true},
+        {"path": "~/Documents/devNotes", "recursive": true},
+        {"path": "~/Documents/AI", "recursive": true},
+        {"path": "~/Documents/local", "recursive": true},
+        {"path": "~", "recursive": false, "extensions": [".cnf", ".conf"]}
+      ],
+      "zip": true,
+      "deleteBackupFolderAfterZip": true
+    },
+    {
+      "profileId": "Script Folder",
+      "name": "Scripts Folder on MyMac & Zip",
+      "desc": "Full recursive backup of the scripts folder containing all automation and utility scripts. Creates ZIP and deletes original folder after compression.",
+      "destinationFolder": "~/Library/CloudStorage/GoogleDrive-you@example.com/My Drive/backup/backupCode2026",
+      "altDestinationFolder": "/Volumes/YOUR_BACKUP_DRIVE/backup/backupCode2026",
+      "sourceFolders": [{"path": "~/Documents/script", "recursive": true}],
+      "zip": true,
+      "deleteBackupFolderAfterZip": true
+    },
+    {
+      "profileId": "Sites Folder",
+      "name": "Sites Folder on MyMac & Zip",
+      "desc": "Full recursive backup of all website project folders in the sites directory. Creates ZIP and deletes original folder after compression.",
+      "destinationFolder": "~/Library/CloudStorage/GoogleDrive-you@example.com/My Drive/backup/backupCode2026",
+      "altDestinationFolder": "/Volumes/YOUR_BACKUP_DRIVE/backup/backupCode2026",
+      "sourceFolders": [{"path": "~/Documents/sites", "recursive": true}],
+      "zip": true,
+      "deleteBackupFolderAfterZip": true
+    },
+    {
+      "profileId": "Project: DEV_AHIAdvisors",
+      "name": "Agent First Site",
+      "desc": "Backup of the Dev AHI Advisors website project including all source code, assets, and configuration files.",
+      "destinationFolder": "~/Library/CloudStorage/GoogleDrive-you@example.com/My Drive/backup/backupCode2026",
+      "altDestinationFolder": "/Volumes/YOUR_BACKUP_DRIVE/backup/backupCode2026",
+      "sourceFolders": [{"path": "~/Documents/sites/site_one", "recursive": true}],
+      "zip": true,
+      "deleteBackupFolderAfterZip": true
+    },
+    {
+      "profileId": "Project: AgentFirst",
+      "name": "Agent First Site",
+      "desc": "Backup of the Agent First website project (your-site.example.com) including all source code, assets, and configuration files.",
+      "destinationFolder": "~/Library/CloudStorage/GoogleDrive-you@example.com/My Drive/backup/backupCode2026",
+      "altDestinationFolder": "/Volumes/YOUR_BACKUP_DRIVE/backup/backupCode2026",
+      "sourceFolders": [{"path": "~/Documents/sites/site_three", "recursive": true}],
+      "zip": true,
+      "deleteBackupFolderAfterZip": true
+    },
+    {
+      "profileId": "Project: MBR",
+      "name": "TeamFL your-site.example.com Site",
+      "desc": "Backup of the TeamFL member portal website (your-site.example.com) including all application code, templates, and static assets.",
+      "destinationFolder": "~/Library/CloudStorage/GoogleDrive-you@example.com/My Drive/backup/backupCode2026",
+      "altDestinationFolder": "/Volumes/YOUR_BACKUP_DRIVE/backup/backupCode2026",
+      "sourceFolders": [{"path": "~/Documents/sites/site_five", "recursive": true}],
+      "zip": true,
+      "deleteBackupFolderAfterZip": true
+    },
+    {
+      "profileId": "Project: BPACMS",
+      "name": "BPA your-site.example.com Site",
+      "desc": "Backup of the BPA CMS website (your-site.example.com) including content management system code and configuration.",
+      "destinationFolder": "/Volumes/YOUR_BACKUP_DRIVE/backup/backupCode2026",
+      "altDestinationFolder": "~/Library/CloudStorage/GoogleDrive-you@example.com/My Drive/backup/backupCode2026",
+      "sourceFolders": [{"path": "~/Documents/sites/site_four", "recursive": true}],
+      "zip": true,
+      "deleteBackupFolderAfterZip": true
+    },
+    {
+      "profileId": "Project: DocInfo Manager",
+      "name": "DocManager Site Folder on MyMac",
+      "desc": "Backup of the DocManager document management system website (your-site.example.com) including all application files and resources.",
+      "destinationFolder": "~/Library/CloudStorage/GoogleDrive-you@example.com/My Drive/backup/backupCode2026",
+      "altDestinationFolder": "/Volumes/YOUR_BACKUP_DRIVE/backup/backupCode2026",
+      "sourceFolders": [{"path": "~/Documents/sites/site_two", "recursive": true}],
+      "zip": true,
+      "deleteBackupFolderAfterZip": true
+    }
+  ]
+}

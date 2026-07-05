@@ -1,105 +1,170 @@
-# Backup v3.5
+# Backup (Files)
 
-JSON-driven folder backup system for Mac/Linux environments. Each profile defines its own source folders, destination paths, recursive settings, extension filters, and ZIP options. Supports interactive menu, command-line usage, and profile-specific logging.
+**JSON-driven folder backup for macOS & Linux — with zipping, logging, and a friendly terminal UI.**
 
-**Project:** Backup
-**Version:** 3.5
-**Maintainer:** Cloud Box 9 Inc.
-**Last Updated:** 2026-03-17
+`backup.py` backs up folders based on **profiles** you define in a config file. Each profile lists its own source folders, destination (with a fallback), and zip options. Pick a profile from an interactive menu, watch a live per-phase status bar, and get a summary report when it's done. CB9Lib is bundled for the styled UI. A companion `backupCrontab.sh` helps you schedule unattended runs.
 
 ---
 
-## Quick Start
+## Table of Contents
 
-```bash
-# Interactive menu
-python3 backup.py
+1. [Overview](#overview)
+2. [Features](#features)
+3. [Requirements](#requirements)
+4. [Installation](#installation)
+5. [Alias Setup — Run From Anywhere](#alias-setup--run-from-anywhere)
+6. [Configuration](#configuration)
+7. [Usage & Examples](#usage--examples)
+8. [Scheduling with backupCrontab.sh](#scheduling-with-backupcrontabsh)
+9. [Troubleshooting](#troubleshooting)
+10. [License / Copyright](#license--copyright)
 
-# List all profiles
-python3 backup.py list
+---
 
-# Run a backup directly
-python3 backup.py "Script Folder"
+## Overview
 
-# View profile details
-python3 backup.py info "Script Folder"
-```
+Describe what to back up once, then run `backup.py` and choose a profile. The script copies your source folders to the destination, optionally zips the result, logs every run, and shows a summary screen so an accidental keypress can't silently re-run a backup.
 
 ---
 
 ## Features
 
-- **Profile-based backups** — define multiple backup profiles in a single JSON config
-- **Per-source recursive control** — each source folder has its own `recursive` setting
-- **Extension filtering** — optionally restrict a source to specific file extensions
-- **Multiple source folders** — all backed up into one timestamped folder with subfolders per source
-- **ZIP compression** — optionally zip the backup folder
-- **Delete after ZIP** — optionally remove the backup folder after zipping
-- **Fallback destinations** — if primary destination is unavailable, falls back to `altDestinationFolder`
-- **Profile-specific logs** — separate log file per profile in `~/Documents/logs/`
-- **Interactive menu** — arrow-key navigation, single-keypress commands
-- **Crontab backup** — separate utility to back up the user's crontab to a timestamped file
+- **Profile-based** — each profile has its own source folders, destination, and zip settings.
+- **Fallback destinations** — automatically uses an alternate path when the primary drive isn't mounted.
+- **Optional zipping** — archive the backup and (optionally) remove the raw copy afterward.
+- **Live phase status** — ✓ / ❌ indicators for File Copy → Zipping → AWS S3 → Cleanup.
+- **Logging** — every run appended to a log file, with a separator between jobs.
+- **Post-run summary** — confirm before exit; no accidental re-runs.
+- **Scheduling helper** — `backupCrontab.sh` installs/manages cron entries.
 
 ---
 
 ## Requirements
 
-**backup.py:**
-- Python 3.10+
-- CB9Lib (Cloud Box 9 Python Library)
-- Standard library: `os`, `sys`, `shutil`, `termios`, `tty`, `datetime`
-
-**backupCrontab.sh:**
-- Bash (`/opt/homebrew/bin/bash` or `/bin/bash`)
-- macOS / Linux
-- `crontab`, `tput`, `mkdir` (standard system utilities)
+| Requirement | Notes |
+|-------------|-------|
+| **macOS / Linux** | Uses a Unix terminal for the UI. |
+| **Python 3.10+** | CB9Lib is **bundled** — no separate install. |
+| **AWS CLI** | Only if a profile pushes to S3. |
 
 ---
 
-## Project Files
+## Installation
 
-| File | Description |
-|------|-------------|
-| `backup.py` | Main script |
-| `backupConfig.json` | Configuration file (profiles, log path, ignore list) |
-| `backupCrontab.sh` | Bash utility to back up the current user's crontab |
-| `README.md` | This file |
-| `USER_MANUAL.md` | Full usage guide and JSON config reference |
-| `CHANGE_LOG.md` | Version history |
-| `PROJECT_INFO.md` | Technical reference for developers |
+```bash
+git clone <REPOSITORY_URL> BackupFiles
+cd BackupFiles
+python3 backup.py
+```
+
+Everything needed ships in the folder (bundled `CB9Lib/`, `backupConfig.json`, docs).
+
+---
+
+## Alias Setup — Run From Anywhere
+
+Launch from any directory by typing `backup`.
+
+### macOS / Linux (zsh or bash)
+
+Add to `~/.zshrc` or `~/.bashrc`:
+
+```bash
+alias backup='python3 ~/path/to/BackupFiles/backup.py'
+```
+
+Reload and run:
+
+```bash
+source ~/.zshrc
+backup
+```
+
+**Alternative — symlink onto your `PATH`:**
+
+```bash
+chmod +x ~/path/to/BackupFiles/backup.py
+ln -s ~/path/to/BackupFiles/backup.py /usr/local/bin/backup
+```
+
+> **Windows:** not supported natively — use **WSL** and the Linux steps.
 
 ---
 
 ## Configuration
 
-Edit `backupConfig.json` to define profiles. Press `[E]` in the interactive menu to open the file in your default editor.
+Edit **`backupConfig.json`**. Each profile defines its own sources, destination, and zip behavior:
 
-See [USER_MANUAL.md](USER_MANUAL.md) for full config documentation.
-
----
-
-## Crontab Backup Utility
-
-`backupCrontab.sh` backs up the current user's crontab to a timestamped text file.
-
-```bash
-./backupCrontab.sh ~/Documents/backups
-# Output: ~/Documents/backups/2026-03-17_1430_Cron.txt
+```json
+{
+  "profiles": [
+    {
+      "profileId": "docs",
+      "name": "Documents",
+      "sourceFolders": [
+        { "path": "~/Documents", "recursive": true, "extensions": [] }
+      ],
+      "destinationFolder": "/Volumes/Backup/docs",
+      "altDestinationFolder": "~/Backups/docs",
+      "zip": 1,
+      "deleteAfterZip": 0
+    }
+  ],
+  "logFile": "~/Documents/log/backup.log"
+}
 ```
 
-Run without arguments to see usage help.
+| Key | Description |
+|-----|-------------|
+| `sourceFolders[]` | Paths to back up (`recursive`, optional `extensions` filter). |
+| `destinationFolder` / `altDestinationFolder` | Primary and fallback destinations. |
+| `zip` / `deleteAfterZip` | Create an archive / remove the raw copy after zipping. |
+| `logFile` | Log file (or directory) path. |
 
 ---
 
-## Logs
+## Usage & Examples
 
-| Log File | Description |
-|----------|-------------|
-| `~/Documents/logs/backup.log` | Main log file |
-| `~/Documents/logs/backup-{profileId}.log` | Per-profile log |
+```bash
+python3 backup.py
+```
+
+1. The menu lists your profiles.
+2. Select one to run it.
+3. Watch the phase status bar; when finished, press Enter for the summary, Enter again to exit.
 
 ---
 
-## License
+## Scheduling with backupCrontab.sh
+
+`backupCrontab.sh` (configured by `backupCrontabConfig.json`) installs cron entries so backups run unattended.
+
+```bash
+chmod +x ~/path/to/BackupFiles/backupCrontab.sh
+~/path/to/BackupFiles/backupCrontab.sh
+```
+
+Edit `backupCrontabConfig.json` to set which profiles run and when.
+
+---
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---------|-----|
+| "Destination not accessible" | Mount the drive or rely on `altDestinationFolder`. |
+| Nothing copied | Check `sourceFolders` paths and the `extensions` filter. |
+| Colors/status bar garbled | Run in a real terminal (TTY), not a pipe. |
+| Cron job doesn't run | Use absolute paths in the crontab and confirm `python3` location. |
+
+---
+
+## License / Copyright
+
+---
+**Version:** 4.7
+**Author:** Cloud Box 9 Inc.
+**Maintainer / Owner:** Cloud Box 9 Inc.
+**Last Updated:** Jul 5, 2026
 
 Copyright © 2026 Cloud Box 9 Inc. All rights reserved.
